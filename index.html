@@ -26,7 +26,7 @@ main{max-width:1200px;margin:-22px auto 0;padding:0 12px 40px;position:relative;
 .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .strip button{display:flex;flex-direction:column;align-items:center;padding:8px 0}.strip small{font-size:10px}.strip b{font:400 24px Anton,sans-serif}
 .strip i{width:70%;height:4px;border-radius:4px;background:linear-gradient(to left,var(--red) var(--p),#ffffff30 var(--p))}
-.strip .today{border-color:var(--gold)}.strip .on{background:var(--gold);color:var(--bg);box-shadow:0 8px 20px #ffc94055;border-color:var(--gold)}
+.strip .on{background:#ffc94038;border-color:#ffc94088}.strip .today{background:var(--gold);color:var(--bg);box-shadow:0 8px 20px #ffc94055;border-color:var(--gold)}
 .sum span{flex:1;text-align:center;border-bottom:3px solid var(--line);padding:4px;color:var(--mut)}.sum b{font:400 28px Anton,sans-serif;color:var(--chalk)}
 .week section{display:none}.week section.on{display:block}.week h4{display:none}
 .slot{display:grid;grid-template-columns:105px 1fr auto;gap:10px;align-items:center;width:100%;margin-bottom:8px;padding:14px;text-align:right;border-radius:18px;border-inline-start:6px solid #49e08a}
@@ -62,7 +62,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const t12=h=>(h+11)%12+1, hl=h=>`${t12(h)} - ${t12(h+1)} ${h<12?'بەیانی':h<18?'ئێوارە':'شەو'}`;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const key=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-const at=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h),now=()=>new Date(Date.now()-72e5);
+const at=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h),now=()=>{const t=new Date(Date.now()+108e5);return new Date(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate(),12)};
 const sid=(d,h)=>{const t=at(d,h);return`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}_${t.getHours()}`};
 const past=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h)<new Date();
 const hours=[...Array(CLOSE-OPEN)].map((_,i)=>OPEN+i);
@@ -147,6 +147,8 @@ function open_(d,h){
  }
 }
 window.onhashchange=()=>{if(location.hash==='#admin'&&auth&&!admin){dlg.close();login()}};
+let day=key(now());const tick=()=>{const k=key(now());if(k!==day&&db){day=k;cur=now();load()}};
+setInterval(tick,30000);document.onvisibilitychange=tick;
 if(!window.firebase||!window.CFG||CFG.apiKey.startsWith('PASTE'))app.innerHTML='<p>سەرەتا config.js پڕ بکەرەوە و سایتەکە بڵاو بکەرەوە.</p>';
 else{firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();load();auth.onAuthStateChanged(start)}
 </script>
