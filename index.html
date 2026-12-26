@@ -35,7 +35,7 @@ main{max-width:1200px;margin:-22px auto 0;padding:0 12px 40px;position:relative;
 .slot.b time,.slot.s time{color:#fff}.old{opacity:.4}
 .month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.month em{text-align:center;font-style:normal;font-size:12px;color:var(--mut)}
 .month button{padding:6px 4px;min-width:0;min-height:68px}.month .today{border:2px solid var(--gold)}
-.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:6px}.dots i,.key i{height:7px;border-radius:3px}
+.dots{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:6px}.dots i,.key i{height:7px;border-radius:3px}
 i.f{background:#49e08a40}i.b{background:var(--red)}i.s{background:var(--vio)}
 .key{justify-content:center}.key i{width:14px;height:14px;margin-inline-start:12px}
 dialog{width:min(92vw,370px);background:var(--card);color:var(--chalk);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:24px;padding:20px}
@@ -54,7 +54,7 @@ dialog::backdrop{background:#011a10cc;backdrop-filter:blur(6px)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script>
-const OPEN=14,CLOSE=24; // کاتی کردنەوە و داخستن
+const OPEN=14,CLOSE=26; // کاتی کردنەوە و داخستن
 const DAYS=['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
 const MONTHS=['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
 const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
@@ -62,10 +62,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const t12=h=>(h+11)%12+1, hl=h=>`${t12(h)} - ${t12(h+1)} ${h<12?'بەیانی':h<18?'ئێوارە':'شەو'}`;
 const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const key=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
-const sid=(d,h)=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}_${h}`;
+const at=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h),now=()=>new Date(Date.now()-72e5);
+const sid=(d,h)=>{const t=at(d,h);return`${t.getFullYear()}-${t.getMonth()+1}-${t.getDate()}_${t.getHours()}`};
 const past=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h)<new Date();
 const hours=[...Array(CLOSE-OPEN)].map((_,i)=>OPEN+i);
-let auth,db,admin=false,view='week',cur=new Date(),slots={},stop;
+let auth,db,admin=false,view='week',cur=now(),slots={},stop;
 const fail=e=>alert(e.code==='permission-denied'?'نەکرا: کاتەکە پێشتر گیراوە یان دەسەڵاتت نییە.':'هەڵە: '+(e.code||e.message));
 async function start(u){
  admin=false;dlg.close();draw();
@@ -82,11 +83,11 @@ function range(){
 }
 function load(){
  stop&&stop();const[a,b]=range();slots={};draw();
- stop=db.collection('slots').where('k','>=',key(a)).where('k','<=',key(b)).onSnapshot(q=>{slots={};q.forEach(d=>slots[d.id]=d.data());draw()},fail);
+ stop=db.collection('slots').where('k','>=',key(a)).where('k','<=',key(add(b,1))).onSnapshot(q=>{slots={};q.forEach(d=>slots[d.id]=d.data());draw()},fail);
 }
 const cls=(x,d,h)=>(x?(x.series?'s':'b'):'f')+(past(d,h)?' old':'');
 function draw(){
- const[a,b]=range(),today=key(new Date()),sel=key(cur),busy=d=>hours.filter(h=>slots[sid(d,h)]).length;
+ const[a,b]=range(),today=key(now()),sel=key(cur),busy=d=>hours.filter(h=>slots[sid(d,h)]).length;
  let o=(admin?'<div class="adm"><span>بەڕێوەبەر</span><button id="out">دەرچوون</button></div>':'')+
  `<div class="seg"><button id="w" class="${view==='week'?'on':''}">هەفتانە</button><button id="m" class="${view==='month'?'on':''}">مانگانە</button></div>
  <div class="nav"><button id="prev" aria-label="پێشوو">→</button><button id="now"><b>${MONTHS[cur.getMonth()]} ${cur.getFullYear()}</b><small>گەڕانەوە بۆ ئەمڕۆ</small></button><button id="next" aria-label="دواتر">←</button></div>`;
@@ -111,7 +112,7 @@ app.onclick=e=>{
  if(t.dataset.day){cur=toDate(+t.dataset.day);view='week';return load()}
  if(i==='w'||i==='m'){view=i==='w'?'week':'month';load()}
  if(i==='prev'||i==='next'){cur=view==='week'?add(cur,7*dir):new Date(cur.getFullYear(),cur.getMonth()+dir,1);load()}
- if(i==='now'){cur=new Date();load()}
+ if(i==='now'){cur=now();load()}
  if(i==='log')login();
  if(i==='out')auth.signOut();
 };
@@ -130,8 +131,8 @@ function open_(d,h){
   $('#go').onclick=()=>{
    const who=$('#nm').value.trim(),len=+$('#len').value,wk=+$('#wk').value,series=wk>1?db.collection('slots').doc().id:'',b=db.batch();
    if(who.length<2)return alert('ناو بنووسە');
-   for(let w=0;w<wk;w++)for(let j=0;j<len;j++){const c=add(d,w*7),H=h+j;
-    b.set(db.doc('slots/'+sid(c,H)),{y:c.getFullYear(),m:c.getMonth()+1,d:c.getDate(),h:H,k:key(c),name:who,uid:auth.currentUser.uid,series})}
+   for(let w=0;w<wk;w++)for(let j=0;j<len;j++){const c=add(d,w*7),t=at(c,h+j);
+    b.set(db.doc('slots/'+sid(c,h+j)),{y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate(),h:t.getHours(),k:key(t),name:who,uid:auth.currentUser.uid,series})}
    dlg.close();b.commit().catch(fail);
   };
  }else{
