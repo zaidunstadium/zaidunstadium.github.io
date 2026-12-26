@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ckb" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zaidun Stadium</title>
+<meta name="description" content="خشتەی کاتە حجزکراو و بەتاڵەکانی یاریگای Zaidun Stadium">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef5ee;color:#10291c;font-family:'Noto Sans Arabic',sans-serif}
+header{background:repeating-linear-gradient(90deg,#0f6b3a 0 48px,#127a43 48px 96px);color:#fff;padding:18px 14px;text-align:center;border-bottom:4px solid #fff}
+h1{margin:0;font-size:26px;font-weight:900}main{max-width:900px;margin:auto;padding:12px}
+button,input,select{font:inherit;border-radius:10px;border:1px solid #b9cdbf;padding:10px;background:#fff;color:inherit}
+button{cursor:pointer}.p{background:#0f6b3a;color:#fff;border:0;font-weight:700}
+.col{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:20px auto}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.f{background:#d9f3df}.b{background:#d63b3b;color:#fff}.s{background:#6b3fc4;color:#fff}.me{outline:3px solid #f2b705;outline-offset:-3px}.old{opacity:.45}
+.wrap{overflow-x:auto}table{border-spacing:3px}th{font-size:12px;background:#fff;border-radius:8px;padding:6px}
+th:first-child{position:sticky;right:0;white-space:nowrap}td button{width:82px;height:52px;font-size:12px;padding:2px;overflow:hidden;border:0}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.month button{padding:4px;min-width:0}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.dots i{height:6px;border-radius:2px}.dots .f{background:#9fd8ac}
+dialog{border:0;border-radius:16px;width:min(92vw,360px)}dialog .col{margin:0}
+</style>
+</head>
+<body>
+<header><h1>⚽ Zaidun Stadium</h1><div>حجزکردنی یاریگا</div></header>
+<main id="app"></main><dialog id="dlg"></dialog>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const OPEN=14,CLOSE=24; // کاتی کردنەوە و داخستن
+const DAYS=['یەکشەممە','دووشەممە','سێشەممە','چوارشەممە','پێنجشەممە','هەینی','شەممە'];
+const MONTHS=['کانوونی دووەم','شوبات','ئازار','نیسان','ئایار','حوزەیران','تەممووز','ئاب','ئەیلوول','تشرینی یەکەم','تشرینی دووەم','کانوونی یەکەم'];
+const $=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const t12=h=>(h+11)%12+1, hl=h=>`${t12(h)} - ${t12(h+1)} ${h<12?'بەیانی':h<18?'ئێوارە':'شەو'}`;
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const sid=(d,h)=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}_${h}`;
+const past=(d,h)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),h)<new Date();
+const hours=[...Array(CLOSE-OPEN)].map((_,i)=>OPEN+i);
+let auth,db,admin=false,view='week',cur=new Date(),slots={},stop;
+const fail=e=>alert(e.code==='permission-denied'?'نەکرا: کاتەکە پێشتر گیراوە یان دەسەڵاتت نییە.':'هەڵە: '+(e.code||e.message));
+async function start(u){
+ admin=false;dlg.close();draw();
+ if(!u)return;
+ try{
+  admin=(await db.doc('admins/'+u.uid).get()).exists;
+  if(!admin){prompt('ئەم ئەکاونتە Admin نییە. UID:',u.uid);return auth.signOut()}
+  draw();
+ }catch(e){fail(e)}
+}
+function range(){
+ if(view==='week'){const s=add(cur,-((cur.getDay()+1)%7));return[s,add(s,6)]}
+ return[new Date(cur.getFullYear(),cur.getMonth(),1),new Date(cur.getFullYear(),cur.getMonth()+1,0)];
+}
+function load(){
+ stop&&stop();const[a,b]=range();slots={};draw();
+ stop=db.collection('slots').where('k','>=',key(a)).where('k','<=',key(b)).onSnapshot(q=>{slots={};q.forEach(d=>slots[d.id]=d.data());draw()},fail);
+}
+const cls=(x,d,h)=>(x?(x.series?'s':'b'):'f')+(past(d,h)?' old':'');
+function draw(){
+ const[a,b]=range();
+ let o=`<div class="row">${admin?'<b>Admin</b><button id="out">دەرچوون</button>':'<button id="log">چوونەژوورەوەی Admin</button>'}</div>
+ <div class="row"><button id="w" class="${view==='week'?'p':''}">هەفتانە</button><button id="m" class="${view==='month'?'p':''}">مانگانە</button><button id="prev">پێشوو</button><button id="now">ئەمڕۆ</button><button id="next">دواتر</button></div>
+ <h3>${MONTHS[a.getMonth()]} ${a.getFullYear()}</h3>
+ <div class="row"><span class="f">\u00a0بەتاڵ\u00a0</span><span class="b">\u00a0حجزکراو\u00a0</span><span class="s">\u00a0سابت\u00a0</span></div>`;
+ if(view==='week'){
+  const ds=[...Array(7)].map((_,i)=>add(a,i));
+  o+='<div class="wrap"><table><tr><th>کاتژمێر</th>'+ds.map(d=>`<th>${DAYS[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</th>`).join('')+'</tr>';
+  hours.forEach(h=>o+=`<tr><th>${hl(h)}</th>`+ds.map(d=>{const x=slots[sid(d,h)];return`<td><button class="${cls(x,d,h)}" data-d="${key(d)}" data-h="${h}">${x?esc(x.name):'بەتاڵ'}</button></td>`}).join('')+'</tr>');
+  o+='</table></div>';
+ }else{
+  o+='<div class="month">'+['ش','١ش','٢ش','٣ش','٤ش','٥ش','هە'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat((a.getDay()+1)%7);
+  for(let d=a;d<=b;d=add(d,1))o+=`<button data-day="${key(d)}">${d.getDate()}<span class="dots">${hours.map(h=>`<i class="${cls(slots[sid(d,h)],d,h).split(' ')[0]}"></i>`).join('')}</span></button>`;
+  o+='</div>';
+ }
+ app.innerHTML=o;
+}
+const toDate=k=>new Date(k/10000|0,(k/100%100|0)-1,k%100);
+app.onclick=e=>{
+ const t=e.target.closest('button');if(!t)return;
+ const i=t.id,dir=i==='next'?1:-1;
+ if(t.dataset.h)return open_(toDate(+t.dataset.d),+t.dataset.h);
+ if(t.dataset.day){cur=toDate(+t.dataset.day);view='week';return load()}
+ if(i==='w'||i==='m'){view=i==='w'?'week':'month';load()}
+ if(i==='prev'||i==='next'){cur=view==='week'?add(cur,7*dir):new Date(cur.getFullYear(),cur.getMonth()+dir,1);load()}
+ if(i==='now'){cur=new Date();load()}
+ if(i==='log')login();
+ if(i==='out')auth.signOut();
+};
+function modal(h){dlg.innerHTML=`<div class="col">${h}<button id="x">داخستن</button></div>`;dlg.showModal();$('#x').onclick=()=>dlg.close()}
+function login(){
+ modal(`<input id="un" placeholder="username" autocapitalize="none" dir="ltr"><input id="pw" type="password" placeholder="password" dir="ltr"><button class="p" id="in">چوونەژوورەوە</button><button id="g">چوونەژوورەوە بە Gmail</button>`);
+ $('#in').onclick=()=>auth.signInWithEmailAndPassword($('#un').value.trim().toLowerCase()+'@zaidun.invalid',$('#pw').value).catch(()=>alert('username یان password هەڵەیە'));
+ $('#g').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(fail);
+}
+function open_(d,h){
+ const x=slots[sid(d,h)],when=`${DAYS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}، ${hl(h)}`;
+ if(!admin)return modal(`<b>${when}</b><div>${x?'حجزکراوە بە ناوی: '+esc(x.name):'بەتاڵە'}</div>`);
+ if(!x){
+  modal(`<b>${when}</b><label>ناو</label><input id="nm" maxlength="39"><label>چەند کاتژمێر؟</label><select id="len">${[1,2,3,4].filter(n=>h+n<=CLOSE).map(n=>`<option>${n}</option>`).join('')}</select>
+  <label>سابت (هەموو هەفتەیەک)</label><select id="wk"><option value="1">نەخێر</option><option value="4">١ مانگ</option><option value="8">٢ مانگ</option><option value="12">٣ مانگ</option><option value="26">٦ مانگ</option></select><button class="p" id="go">حجز بکە</button>`);
+  $('#go').onclick=()=>{
+   const who=$('#nm').value.trim(),len=+$('#len').value,wk=+$('#wk').value,series=wk>1?db.collection('slots').doc().id:'',b=db.batch();
+   if(who.length<2)return alert('ناو بنووسە');
+   for(let w=0;w<wk;w++)for(let j=0;j<len;j++){const c=add(d,w*7),H=h+j;
+    b.set(db.doc('slots/'+sid(c,H)),{y:c.getFullYear(),m:c.getMonth()+1,d:c.getDate(),h:H,k:key(c),name:who,uid:auth.currentUser.uid,series})}
+   dlg.close();b.commit().catch(fail);
+  };
+ }else{
+  modal(`<b>${when}</b><div>بە ناوی: ${esc(x.name)}</div><button class="p" id="one">سڕینەوەی ئەم کاتە</button>${x.series?'<button id="all">سڕینەوەی هەموو سابتەکە (لە ئەمڕۆ بەدواوە)</button>':''}`);
+  const del=async all=>{
+   if(!confirm('دڵنیایت؟'))return;dlg.close();
+   try{if(!all)return await db.doc('slots/'+sid(d,h)).delete();
+    const b=db.batch();(await db.collection('slots').where('series','==',x.series).get()).forEach(s=>{if(s.data().k>=key(new Date()))b.delete(s.ref)});await b.commit();
+   }catch(e){fail(e)}
+  };
+  $('#one').onclick=()=>del(false);if($('#all'))$('#all').onclick=()=>del(true);
+ }
+}
+if(!window.firebase||!window.CFG||CFG.apiKey.startsWith('PASTE'))app.innerHTML='<p>سەرەتا config.js پڕ بکەرەوە و سایتەکە بڵاو بکەرەوە.</p>';
+else{firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();load();auth.onAuthStateChanged(start)}
+</script>
+</body>
+</html>
