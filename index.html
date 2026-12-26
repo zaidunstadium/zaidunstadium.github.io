@@ -4,25 +4,50 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zaidun Stadium</title>
 <meta name="description" content="خشتەی کاتە حجزکراو و بەتاڵەکانی یاریگای Zaidun Stadium">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#052e1f">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Kufi+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#eef5ee;color:#10291c;font-family:'Noto Sans Arabic',sans-serif}
-header{background:repeating-linear-gradient(90deg,#0f6b3a 0 48px,#127a43 48px 96px);color:#fff;padding:18px 14px;text-align:center;border-bottom:4px solid #fff}
-h1{margin:0;font-size:26px;font-weight:900}main{max-width:900px;margin:auto;padding:12px}
-button,input,select{font:inherit;border-radius:10px;border:1px solid #b9cdbf;padding:10px;background:#fff;color:inherit}
-button{cursor:pointer}.p{background:#0f6b3a;color:#fff;border:0;font-weight:700}
-.col{display:flex;flex-direction:column;gap:10px;max-width:340px;margin:20px auto}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.f{background:#d9f3df}.b{background:#d63b3b;color:#fff}.s{background:#6b3fc4;color:#fff}.me{outline:3px solid #f2b705;outline-offset:-3px}.old{opacity:.45}
-.wrap{overflow-x:auto}table{border-spacing:3px}th{font-size:12px;background:#fff;border-radius:8px;padding:6px}
-th:first-child{position:sticky;right:0;white-space:nowrap}td button{width:82px;height:52px;font-size:12px;padding:2px;overflow:hidden;border:0}
-.month{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.month button{padding:4px;min-width:0}
-.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}.dots i{height:6px;border-radius:2px}.dots .f{background:#9fd8ac}
-dialog{border:0;border-radius:16px;width:min(92vw,360px)}dialog .col{margin:0}
+:root{color-scheme:dark;--bg:#052e1f;--card:#0b412d;--line:#ffffff1f;--gold:#ffc940;--chalk:#f4fff8;--mut:#9fcab4;--red:#e5383b;--vio:#7b5cff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--chalk);font-family:'Noto Kufi Arabic',sans-serif;min-height:100vh}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+button:focus-visible{outline:3px solid var(--gold)}
+header{position:relative;overflow:hidden;text-align:center;padding:42px 14px 58px;background:radial-gradient(ellipse at 0 0,#fff6,transparent 42%),radial-gradient(ellipse at 100% 0,#fff6,transparent 42%),linear-gradient(transparent 55%,var(--bg)),repeating-linear-gradient(90deg,#0b6b3f 0 44px,#0e7d49 44px 88px)}
+header:before{content:"";position:absolute;inset:14px 14px 26px;border:2px solid #fff5;border-radius:6px}
+header:after{content:"";position:absolute;width:190px;height:190px;border:2px solid #fff4;border-radius:50%;left:calc(50% - 95px);top:calc(50% - 103px)}
+h1,header p{position:relative;z-index:1;margin:0;text-shadow:0 4px 16px #0009}
+h1{font:400 clamp(42px,12vw,78px)/1.15 Anton,sans-serif;letter-spacing:2px;direction:ltr}header p{color:var(--gold);font-weight:700}
+main{max-width:1200px;margin:-22px auto 0;padding:0 12px 40px;position:relative;z-index:2}
+.adm,.nav,.sum,.key{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.adm{background:var(--gold);color:var(--bg);padding:8px 14px;border-radius:16px;margin-bottom:10px;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;max-width:420px;margin:auto;padding:5px;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:99px;box-shadow:0 10px 26px #0007}
+.seg button{border:0;background:none;border-radius:99px}.seg .on{background:var(--chalk);color:var(--bg);font-weight:900}
+.nav{max-width:420px;margin:16px auto}.nav button{width:48px;height:48px;border-radius:50%}
+.nav #now{flex:1;width:auto;height:auto;border:0;background:none;padding:0}.nav small{display:block;color:var(--mut);font-size:11px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.strip button{display:flex;flex-direction:column;align-items:center;padding:8px 0}.strip small{font-size:10px}.strip b{font:400 24px Anton,sans-serif}
+.strip i{width:70%;height:4px;border-radius:4px;background:linear-gradient(to left,var(--red) var(--p),#ffffff30 var(--p))}
+.strip .today{border-color:var(--gold)}.strip .on{background:var(--gold);color:var(--bg);box-shadow:0 8px 20px #ffc94055;border-color:var(--gold)}
+.sum span{flex:1;text-align:center;border-bottom:3px solid var(--line);padding:4px;color:var(--mut)}.sum b{font:400 28px Anton,sans-serif;color:var(--chalk)}
+.week section{display:none}.week section.on{display:block}.week h4{display:none}
+.slot{display:grid;grid-template-columns:105px 1fr auto;gap:10px;align-items:center;width:100%;margin-bottom:8px;padding:14px;text-align:right;border-radius:18px;border-inline-start:6px solid #49e08a}
+.slot time{font-size:12px;color:var(--mut);border-inline-end:2px dashed var(--line)}.slot b{overflow-wrap:anywhere}.slot span{font-size:11px;background:#0005;border-radius:99px;padding:3px 10px}
+.slot.b{background:linear-gradient(100deg,var(--red),#8f1d2c);border-color:#ff9a9c}.slot.s{background:linear-gradient(100deg,var(--vio),#3d2a99);border-color:#c3b4ff}
+.slot.b time,.slot.s time{color:#fff}.old{opacity:.4}
+.month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.month em{text-align:center;font-style:normal;font-size:12px;color:var(--mut)}
+.month button{padding:6px 4px;min-width:0;min-height:68px}.month .today{border:2px solid var(--gold)}
+.dots{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:6px}.dots i,.key i{height:7px;border-radius:3px}
+i.f{background:#49e08a40}i.b{background:var(--red)}i.s{background:var(--vio)}
+.key{justify-content:center}.key i{width:14px;height:14px;margin-inline-start:12px}
+dialog{width:min(92vw,370px);background:var(--card);color:var(--chalk);border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:24px;padding:20px}
+dialog::backdrop{background:#011a10cc;backdrop-filter:blur(6px)}
+.col{display:flex;flex-direction:column;gap:11px}input,select{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px}
+.p{background:var(--gold);color:var(--bg);font-weight:900;border:0}
+@media(min-width:900px){.strip,.sum{display:none}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}.week section{display:block}.week h4{display:block;text-align:center;margin:8px 0}.week em{display:block;font-style:normal;color:var(--gold)}
+.slot{grid-template-columns:1fr;gap:2px;text-align:center;padding:9px 4px;border-radius:14px;font-size:13px}.slot time{border:0;font-size:10px}.slot span{display:none}}
 </style>
 </head>
 <body>
-<header><h1>⚽ Zaidun Stadium</h1><div>حجزکردنی یاریگا</div></header>
+<header><h1>ZAIDUN STADIUM</h1><p>⚽ یاریگای ٦ یاریزانی</p></header>
 <main id="app"></main><dialog id="dlg"></dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -44,7 +69,7 @@ let auth,db,admin=false,view='week',cur=new Date(),slots={},stop;
 const fail=e=>alert(e.code==='permission-denied'?'نەکرا: کاتەکە پێشتر گیراوە یان دەسەڵاتت نییە.':'هەڵە: '+(e.code||e.message));
 async function start(u){
  admin=false;dlg.close();draw();
- if(!u)return;
+ if(!u){if(location.hash==='#admin')login();return}
  try{
   admin=(await db.doc('admins/'+u.uid).get()).exists;
   if(!admin){prompt('ئەم ئەکاونتە Admin نییە. UID:',u.uid);return auth.signOut()}
@@ -61,20 +86,19 @@ function load(){
 }
 const cls=(x,d,h)=>(x?(x.series?'s':'b'):'f')+(past(d,h)?' old':'');
 function draw(){
- const[a,b]=range();
- let o=`<div class="row">${admin?'<b>Admin</b><button id="out">دەرچوون</button>':'<button id="log">چوونەژوورەوەی Admin</button>'}</div>
- <div class="row"><button id="w" class="${view==='week'?'p':''}">هەفتانە</button><button id="m" class="${view==='month'?'p':''}">مانگانە</button><button id="prev">پێشوو</button><button id="now">ئەمڕۆ</button><button id="next">دواتر</button></div>
- <h3>${MONTHS[a.getMonth()]} ${a.getFullYear()}</h3>
- <div class="row"><span class="f">\u00a0بەتاڵ\u00a0</span><span class="b">\u00a0حجزکراو\u00a0</span><span class="s">\u00a0سابت\u00a0</span></div>`;
+ const[a,b]=range(),today=key(new Date()),sel=key(cur),busy=d=>hours.filter(h=>slots[sid(d,h)]).length;
+ let o=(admin?'<div class="adm"><span>بەڕێوەبەر</span><button id="out">دەرچوون</button></div>':'')+
+ `<div class="seg"><button id="w" class="${view==='week'?'on':''}">هەفتانە</button><button id="m" class="${view==='month'?'on':''}">مانگانە</button></div>
+ <div class="nav"><button id="prev" aria-label="پێشوو">→</button><button id="now"><b>${MONTHS[cur.getMonth()]} ${cur.getFullYear()}</b><small>گەڕانەوە بۆ ئەمڕۆ</small></button><button id="next" aria-label="دواتر">←</button></div>`;
  if(view==='week'){
-  const ds=[...Array(7)].map((_,i)=>add(a,i));
-  o+='<div class="wrap"><table><tr><th>کاتژمێر</th>'+ds.map(d=>`<th>${DAYS[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</th>`).join('')+'</tr>';
-  hours.forEach(h=>o+=`<tr><th>${hl(h)}</th>`+ds.map(d=>{const x=slots[sid(d,h)];return`<td><button class="${cls(x,d,h)}" data-d="${key(d)}" data-h="${h}">${x?esc(x.name):'بەتاڵ'}</button></td>`}).join('')+'</tr>');
-  o+='</table></div>';
+  const ds=[...Array(7)].map((_,i)=>add(a,i)),short=['یەک','دوو','سێ','چوار','پێنج','هەینی','شەممە'];
+  o+='<div class="strip">'+ds.map(d=>`<button data-sel="${key(d)}" class="${key(d)===sel?'on':''} ${key(d)===today?'today':''}"><small>${short[d.getDay()]}</small><b>${d.getDate()}</b><i style="--p:${busy(d)/hours.length*100}%"></i></button>`).join('')+'</div>';
+  o+=`<p class="sum"><span><b>${hours.length-busy(cur)}</b> بەتاڵ</span><span><b>${busy(cur)}</b> حجزکراو</span></p>`;
+  o+='<div class="week">'+ds.map(d=>`<section class="${key(d)===sel?'on':''}"><h4>${DAYS[d.getDay()]}<em>${d.getDate()}/${d.getMonth()+1}</em></h4>`+hours.map(h=>{const x=slots[sid(d,h)];return`<button class="slot ${cls(x,d,h)}" data-d="${key(d)}" data-h="${h}"><time>${hl(h)}</time><b>${x?esc(x.name):'بەتاڵە'}</b><span>${x?(x.series?'سابت':'حجزکراو'):'ئازادە'}</span></button>`}).join('')+'</section>').join('')+'</div>';
  }else{
-  o+='<div class="month">'+['ش','١ش','٢ش','٣ش','٤ش','٥ش','هە'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat((a.getDay()+1)%7);
-  for(let d=a;d<=b;d=add(d,1))o+=`<button data-day="${key(d)}">${d.getDate()}<span class="dots">${hours.map(h=>`<i class="${cls(slots[sid(d,h)],d,h).split(' ')[0]}"></i>`).join('')}</span></button>`;
-  o+='</div>';
+  o+='<div class="month">'+['ش','١ش','٢ش','٣ش','٤ش','٥ش','هە'].map(x=>`<em>${x}</em>`).join('')+'<span></span>'.repeat((a.getDay()+1)%7);
+  for(let d=a;d<=b;d=add(d,1))o+=`<button data-day="${key(d)}" class="${key(d)===today?'today':''}">${d.getDate()}<span class="dots">${hours.map(h=>`<i class="${cls(slots[sid(d,h)],d,h).split(' ')[0]}"></i>`).join('')}</span></button>`;
+  o+='</div><p class="key"><i class="f"></i>بەتاڵ<i class="b"></i>حجزکراو<i class="s"></i>سابت</p>';
  }
  app.innerHTML=o;
 }
@@ -83,6 +107,7 @@ app.onclick=e=>{
  const t=e.target.closest('button');if(!t)return;
  const i=t.id,dir=i==='next'?1:-1;
  if(t.dataset.h)return open_(toDate(+t.dataset.d),+t.dataset.h);
+ if(t.dataset.sel){cur=toDate(+t.dataset.sel);return draw()}
  if(t.dataset.day){cur=toDate(+t.dataset.day);view='week';return load()}
  if(i==='w'||i==='m'){view=i==='w'?'week':'month';load()}
  if(i==='prev'||i==='next'){cur=view==='week'?add(cur,7*dir):new Date(cur.getFullYear(),cur.getMonth()+dir,1);load()}
@@ -120,6 +145,7 @@ function open_(d,h){
   $('#one').onclick=()=>del(false);if($('#all'))$('#all').onclick=()=>del(true);
  }
 }
+window.onhashchange=()=>{if(location.hash==='#admin'&&auth&&!admin){dlg.close();login()}};
 if(!window.firebase||!window.CFG||CFG.apiKey.startsWith('PASTE'))app.innerHTML='<p>سەرەتا config.js پڕ بکەرەوە و سایتەکە بڵاو بکەرەوە.</p>';
 else{firebase.initializeApp(CFG);auth=firebase.auth();db=firebase.firestore();load();auth.onAuthStateChanged(start)}
 </script>
